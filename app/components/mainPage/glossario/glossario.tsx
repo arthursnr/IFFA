@@ -109,7 +109,22 @@ export default function GlossaryPage() {
     setCategory("Todas");
     setSelectedLetter("");
     setFavoritesOnly(false);
+    setMostrarCards(false);
   }
+
+  function mostrarTodos() {
+    setSearch("");
+    setCategory("Todas");
+    setSelectedLetter("");
+    setFavoritesOnly(false);
+    setMostrarCards(true);
+  }
+
+  function aplicarFiltros() {
+    setMostrarCards(true);
+  }
+
+  const [mostrarCards, setMostrarCards] = useState(false);
 
   return (
     <main className="min-h-screen bg-[#f7f9fa] text-gray-900" id="glossario">
@@ -204,11 +219,10 @@ export default function GlossaryPage() {
                   setCategory(item);
                   setSelectedLetter("");
                 }}
-                className={`rounded-xl px-4 py-2.5 text-sm font-medium transition ${
-                  category === item
-                    ? "bg-teal-700 text-white shadow-sm"
-                    : "border border-gray-200 bg-white text-gray-600 hover:border-teal-300 hover:text-teal-700"
-                }`}
+                className={`rounded-xl px-4 py-2.5 text-sm font-medium transition ${category === item
+                  ? "bg-teal-700 text-white shadow-sm"
+                  : "border border-gray-200 bg-white text-gray-600 hover:border-teal-300 hover:text-teal-700"
+                  }`}
               >
                 {item}
               </button>
@@ -236,13 +250,12 @@ export default function GlossaryPage() {
                       current === letter ? "" : letter
                     )
                   }
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
-                    selectedLetter === letter
-                      ? "bg-teal-700 text-white"
-                      : available
-                        ? "border border-gray-200 bg-white text-gray-600 hover:border-teal-300 hover:text-teal-700"
-                        : "cursor-not-allowed text-gray-300"
-                  }`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${selectedLetter === letter
+                    ? "bg-teal-700 text-white"
+                    : available
+                      ? "border border-gray-200 bg-white text-gray-600 hover:border-teal-300 hover:text-teal-700"
+                      : "cursor-not-allowed text-gray-300"
+                    }`}
                 >
                   {letter}
                 </button>
@@ -251,16 +264,34 @@ export default function GlossaryPage() {
           </div>
         </div>
 
+        {/* BOTÕES DE FILTRO */}
+        <div className="mb-8 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={aplicarFiltros}
+            className="rounded-xl bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
+          >
+            Filtrar termos
+          </button>
+
+          <button
+            type="button"
+            onClick={mostrarTodos}
+            className="rounded-xl border border-teal-700 bg-white px-6 py-3 text-sm font-semibold text-teal-700 transition hover:bg-teal-50"
+          >
+            Mostrar todos
+          </button>
+        </div>
+
         {/* FAVORITOS E RESULTADOS */}
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
             onClick={() => setFavoritesOnly((current) => !current)}
-            className={`flex w-fit items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-              favoritesOnly
-                ? "bg-amber-100 text-amber-800"
-                : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-            }`}
+            className={`flex w-fit items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${favoritesOnly
+              ? "bg-amber-100 text-amber-800"
+              : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+              }`}
           >
             <span>{favoritesOnly ? "★" : "☆"}</span>
             {favoritesOnly
@@ -270,6 +301,8 @@ export default function GlossaryPage() {
               {favorites.length}
             </span>
           </button>
+
+
 
           <div className="flex items-center gap-3">
             <p className="text-sm text-gray-500">
@@ -285,51 +318,53 @@ export default function GlossaryPage() {
               category !== "Todas" ||
               selectedLetter ||
               favoritesOnly) && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="text-sm font-semibold text-teal-700 hover:underline"
-              >
-                Limpar filtros
-              </button>
-            )}
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="text-sm font-semibold text-teal-700 hover:underline"
+                >
+                  Limpar filtros
+                </button>
+              )}
           </div>
         </div>
 
         {/* LISTA */}
-        {filteredTerms.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTerms.map((term) => (
-              <TermCard
-                key={term.id}
-                term={term}
-                isFavorite={favorites.includes(term.id)}
-                onFavorite={toggleFavorite}
-                onOpen={setSelectedTerm}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
-            <div className="mb-4 text-4xl">⌕</div>
+        {mostrarCards && (
+          filteredTerms.length > 0 ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredTerms.map((term) => (
+                <TermCard
+                  key={term.id}
+                  term={term}
+                  isFavorite={favorites.includes(term.id)}
+                  onFavorite={toggleFavorite}
+                  onOpen={setSelectedTerm}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
+              <div className="mb-4 text-4xl">⌕</div>
 
-            <h3 className="text-lg font-bold text-gray-900">
-              Nenhum termo encontrado
-            </h3>
+              <h3 className="text-lg font-bold text-gray-900">
+                Nenhum termo encontrado
+              </h3>
 
-            <p className="mt-2 text-sm text-gray-500">
-              Tente pesquisar por outra palavra ou remover
-              alguns filtros.
-            </p>
+              <p className="mt-2 text-sm text-gray-500">
+                Tente pesquisar por outra palavra ou remover
+                alguns filtros.
+              </p>
 
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="mt-5 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
-            >
-              Limpar filtros
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-5 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
+              >
+                Limpar filtros
+              </button>
+            </div>
+          )
         )}
       </section>
 

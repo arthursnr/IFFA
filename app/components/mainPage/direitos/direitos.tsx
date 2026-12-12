@@ -11,8 +11,8 @@ import type { Direito } from "../../../types/direitos";
 const direitos: Direito[] = direitosData;
 
 export function DireitosPage() {
-  const [condicao, setCondicao] = useState("Todas");
-  const [categoria, setCategoria] = useState("Todas");
+  const [condicao, setCondicao] = useState("");
+  const [categoria, setCategoria] = useState("");
 
   const condicoes = useMemo(
     () => [...new Set(direitos.map((item) => item.condicao))],
@@ -26,13 +26,36 @@ export function DireitosPage() {
 
   const direitosFiltrados = direitos.filter((direito) => {
     const correspondeCondicao =
-      condicao === "Todas" || direito.condicao === condicao;
+      !condicao || direito.condicao === condicao;
 
     const correspondeCategoria =
-      categoria === "Todas" || direito.categoria === categoria;
+      !categoria || direito.categoria === categoria;
 
     return correspondeCondicao && correspondeCategoria;
   });
+
+  const [mostrarCards, setMostrarCards] = useState(false);
+
+  function aplicarFiltros() {
+  if (!condicao && !categoria) {
+    alert("Selecione pelo menos uma condição ou área do direito.");
+    return;
+  }
+
+  setMostrarCards(true);
+}
+
+  function mostrarTodos() {
+  setCondicao("");
+  setCategoria("");
+  setMostrarCards(true);
+}
+
+  function limparFiltros() {
+  setCondicao("");
+  setCategoria("");
+  setMostrarCards(false);
+}
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-12" id="direitos">
@@ -72,10 +95,10 @@ export function DireitosPage() {
               <select
                 id="condicao"
                 value={condicao}
-                onChange={(e) => setCondicao(e.target.value)}
+                onChange={(e) => { setCondicao(e.target.value); }}
                 className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
-                <option value="Todas">Todas as condições</option>
+                <option value="">Selecione uma condição</option>
 
                 {condicoes.map((item) => (
                   <option key={item} value={item}>
@@ -99,7 +122,7 @@ export function DireitosPage() {
                 onChange={(e) => setCategoria(e.target.value)}
                 className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
-                <option value="Todas">Todas as áreas</option>
+                <option value="">Selecione uma área</option>
 
                 {categorias.map((item) => (
                   <option key={item} value={item}>
@@ -111,6 +134,25 @@ export function DireitosPage() {
           </div>
         </section>
 
+        {/* BOTÕES DE FILTRO */}
+        <div className="mb-8 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={aplicarFiltros}
+            className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+          >
+            Filtrar direitos
+          </button>
+
+          <button
+            type="button"
+            onClick={mostrarTodos}
+            className="rounded-xl border border-blue-600 bg-white px-6 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-50"
+          >
+            Mostrar todos
+          </button>
+        </div>
+
         {/* Resultado */}
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-bold text-gray-900">
@@ -118,36 +160,35 @@ export function DireitosPage() {
           </h2>
 
           <span className="text-sm text-gray-500">
-            {direitosFiltrados.length} resultado(s)
+            {mostrarCards ? `${direitosFiltrados.length} resultado(s)` : "Aguardando consulta"}
           </span>
         </div>
 
-        {direitosFiltrados.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {direitosFiltrados.map((direito) => (
-              <CardDireito key={direito.id} direito={direito} />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
-            <h3 className="mb-2 text-lg font-semibold text-gray-800">
-              Nenhum direito encontrado
-            </h3>
+        {mostrarCards && (
+          direitosFiltrados.length > 0 ? (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {direitosFiltrados.map((direito) => (
+                <CardDireito key={direito.id} direito={direito} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+              <h3 className="mb-2 text-lg font-semibold text-gray-800">
+                Nenhum direito encontrado
+              </h3>
 
-            <p className="mb-5 text-sm text-gray-500">
-              Tente selecionar outra condição ou categoria.
-            </p>
+              <p className="mb-5 text-sm text-gray-500">
+                Tente selecionar outra condição ou categoria.
+              </p>
 
-            <button
-              onClick={() => {
-                setCondicao("Todas");
-                setCategoria("Todas");
-              }}
-              className="rounded-xl bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700"
-            >
-              Limpar filtros
-            </button>
-          </div>
+              <button
+                onClick={limparFiltros}
+                className="rounded-xl bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700"
+              >
+                Limpar filtros
+              </button>
+            </div>
+          )
         )}
 
         {/* Aviso */}
